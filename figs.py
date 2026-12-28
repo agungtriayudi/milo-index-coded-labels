@@ -19,7 +19,8 @@ NAME = {"CE": "CE", "LS": "LS", "GCE": "GCE", "FwdT": "Forward-T", "CORAL": "COR
 plt.rcParams.update({"font.size": 8.5, "axes.edgecolor": INK2, "axes.labelcolor": INK, "xtick.color": INK2,
                      "ytick.color": INK2, "axes.spines.top": False, "axes.spines.right": False,
                      "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6, "legend.frameon": False,
-                     "savefig.dpi": 300, "figure.dpi": 110, "font.family": "DejaVu Sans"})
+                     "savefig.dpi": 300, "figure.dpi": 110, "font.family": "DejaVu Sans",
+                     "pdf.fonttype": 42})          # TrueType fonts in PDF output (no Type 3)
 
 
 def save(fig, name):
@@ -30,8 +31,8 @@ def save(fig, name):
 
 # ------------------------------------------------------------------------- Fig. 1 framework
 def fig_framework():
-    fig, ax = plt.subplots(figsize=(7.4, 3.9))
-    ax.set_xlim(0, 100); ax.set_ylim(0, 54); ax.axis("off")
+    fig, ax = plt.subplots(figsize=(7.9, 4.0))
+    ax.set_xlim(0, 100); ax.set_ylim(1.5, 54); ax.axis("off")
 
     def box(x, y, w, h, txt, fc="#f4f3f0", ec=INK2, fs=7.2, bold=False):
         ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.4,rounding_size=1.2", fc=fc, ec=ec, lw=0.9))
@@ -42,29 +43,29 @@ def fig_framework():
         ax.add_patch(FancyArrowPatch((x0, y0), (x1, y1), arrowstyle="-|>", mutation_scale=8, color=c, lw=0.9, linestyle=ls))
 
     ax.text(0.5, 52, "(a) How an ISPU label is generated (known structure)", fontsize=8, color=INK, fontweight="bold")
-    xs = [0.5, 20.5, 40.5, 60.5, 80.5]
+    xs = [0.5, 20.8, 41.1, 61.4, 81.7]
     txt = ["True concentration\n$c_{p,t}$ (latent)", "Instrument\n$\\tilde c=c\\,e^{\\varepsilon}$, $\\varepsilon\\sim N(0,s_p^2)$",
            "Regulatory map\n$f_p$ (piecewise linear)\n+ rounding", "Published integer\nsub-index $I_{p,t}$",
            "Max over pollutants\n+ class cut-offs\n→ published class $Y_t$"]
     for x, tt in zip(xs, txt):
-        box(x, 39, 17.5, 10, tt)
+        box(x, 39, 17.4, 10, tt, fs=7.0)
     for i in range(4):
-        arr(xs[i] + 18.3, 44, xs[i + 1] - 0.6, 44)
+        arr(xs[i] + 17.9, 44, xs[i + 1] - 0.4, 44)
 
     ax.text(0.5, 33.5, "(b) MILO: learning the truth behind index-coded labels", fontsize=8, color=INK, fontweight="bold")
-    fs = 6.4
-    box(0.5, 18, 15.5, 12, "Inputs: 14-day\nwindow of published\nsub-indices, masks,\nnetwork means,\ncalendar", fs=fs)
+    fs = 7.0
+    box(0.5, 18, 15.5, 12, "Inputs: 14 days\nof sub-indices,\nmasks, network\nmeans, calendar", fs=fs)
     box(19.5, 18, 13.5, 12, "Backbone\nMLP, GRU,\nTCN or\nTransformer", fs=fs)
-    box(36.5, 21.5, 16, 9, "Latent head\n$\\mu_{p}(x),\\ \\sigma_{p}(x)$\nper pollutant", fc="#ecebfa", ec="#6250d6", fs=fs)
-    box(56, 21.5, 22, 9, "Index-decoding likelihood\n$\\Phi(\\frac{u_I-\\mu}{\\tau})-\\Phi(\\frac{l_I-\\mu}{\\tau})$,\n$\\tau^2=\\sigma^2+s^2$ (deconvolution)", fc="#ecebfa", ec="#6250d6", fs=fs)
+    box(36.5, 21.5, 16, 9, "Latent head\n$\\mu_{p}(z),\\ \\sigma_{p}(z)$\nper pollutant", fc="#ecebfa", ec="#6250d6", fs=fs)
+    box(56, 21.5, 22, 9, "Index-decoding likelihood\n$\\Phi(\\frac{u_I-\\mu}{\\tau})-\\Phi(\\frac{l_I-\\mu}{\\tau})$,\nnoise in $\\tau^2=\\sigma^2+s^2$", fc="#ecebfa", ec="#6250d6", fs=fs)
     box(81.5, 21.5, 18, 9, "True-class probs\n$\\Phi((\\ln t_k-\\mu)/\\sigma)$,\ncopula for the max", fc="#ecebfa", ec="#6250d6", fs=fs)
     arr(16.8, 24, 19.1, 24); arr(33.8, 26, 36.1, 26); arr(53.3, 26, 55.6, 26); arr(78.8, 26, 81.1, 26)
-    ax.text(67, 19.2, "training: exact likelihood of the published integer", ha="center", fontsize=6, color=INK2)
+    ax.text(67, 19.2, "training: exact likelihood of the published integer", ha="center", fontsize=7, color=INK2)
     box(36.5, 3, 16, 10, "MILO-LD (plug-in)\nsoft labels $q(k\\mid I)$:\nposterior of the\ntrue class", fc="#fdf3df", ec="#eda100", fs=fs)
     box(56, 3, 22, 10, "Any softmax classifier\ntrained on $q(k\\mid I)$", fc="#fdf3df", ec="#eda100", fs=fs)
-    box(81.5, 3, 18, 10, "Online risk control\n$\\lambda_{t+1}=\\lambda_t-\\eta(\\ell_t-\\alpha)$\n$\\ell_t=(1-d_t)\\,q_t$", fc="#e6f5ee", ec="#1baf7a", fs=fs)
+    box(81.5, 3, 18, 10, "Online risk control\n$\\lambda_{t+1}=\\lambda_t-\\eta(\\ell_t-\\alpha)$\nloss $(1-d_{st})\\,q_{st}$", fc="#e6f5ee", ec="#1baf7a", fs=fs)
     arr(26.2, 17.6, 36.2, 9.5, ls="--"); arr(53.3, 8, 55.6, 8); arr(90.5, 21.1, 90.5, 13.6); arr(78.8, 8, 81.1, 8)
-    ax.text(91.3, 16.6, "$\\hat p_t=\\Pr(Y^{true}_t\\geq b\\mid x)$", fontsize=6, color=INK2)
+    ax.text(89.6, 17.2, "$\\hat p_{st}=\\Pr(K_{st}\\geq b\\mid z)$", fontsize=7, color=INK2, ha="right", va="center")
     save(fig, "fig1_framework.png")
 
 
@@ -211,14 +212,14 @@ def fig_rc():
         tl = pd.Series(P[key]["true_loss"], index=pd.to_datetime(P[key]["day"]))
         r = tl.expanding(min_periods=30).mean()
         ax.plot(r.index, r.values, color=c, lw=1.6, label=lab)
-    ax.axhline(0.05, color=INK, lw=0.9, ls="--")
-    ax.text(pd.Timestamp("2019-07-01"), 0.0108, "target α = 0.05 (dashed)", fontsize=6.3, color=INK)
+    ax.axhline(0.05, color=INK, lw=0.9, ls="--", label="target α = 0.05")
     ax.set_ylabel("Cumulative true-miss risk")
     ax.set_ylim(0, 0.12)
     from matplotlib.lines import Line2D as _L
     h, l = ax.get_legend_handles_labels()
     h.append(_L([], [], color=CTL[3][1], marker="s", lw=1.2)); l.append(CTL[3][2] + " (panel b)")
-    ax.legend(h, l, fontsize=6.0, loc="upper right")
+    # white boxes keep the grid lines from running through the legend text
+    ax.legend(h, l, fontsize=6.0, loc="upper right", frameon=True, facecolor="white", edgecolor="none", framealpha=1)
     ax.tick_params(axis="x", labelrotation=30, labelsize=6.5)
     ax.set_title("(a) Task C, MILO-LT (GRU), α = 0.05", fontsize=7.5, color=INK)
     ax = axs[1]
@@ -231,12 +232,15 @@ def fig_rc():
             ax.plot(row["alarm"] * 100, row["risk_true"], marker=mk[al], color=c, ms=5.5, lw=0)
     for al in mk:
         ax.axhline(al, color=INK2, lw=0.7, ls=":")
-        ax.text(66.5, al + 0.002, f"α = {al:g}", fontsize=6, color=INK2)
+        ax.text(0.995, al + 0.0015, f"α = {al:g}", fontsize=6, color=INK2, ha="right",
+                transform=ax.get_yaxis_transform())
+    ax.set_xlim(64, 94.5)                                        # room for the target labels right of the last point
     ax.set_xlabel("Alarm rate (% of station-days)")
     ax.set_ylabel("Realised true-miss risk")
     ax.set_title("(b) risk–alarm trade-off, 10 runs each", fontsize=7.5, color=INK)
     from matplotlib.lines import Line2D
-    ax.legend([Line2D([], [], marker=m, color=INK2, lw=0, ms=5) for m in mk.values()], [f"α = {a:g}" for a in mk], fontsize=6.2, loc="upper right")
+    ax.legend([Line2D([], [], marker=m, color=INK2, lw=0, ms=5) for m in mk.values()], [f"target α = {a:g}" for a in mk], fontsize=6.2,
+              loc="upper right", bbox_to_anchor=(1.0, 0.80), frameon=True, facecolor="white", edgecolor="none", framealpha=1)
     fig.tight_layout()
     save(fig, "fig6_risk_control.png")
 

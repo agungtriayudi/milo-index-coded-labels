@@ -14,8 +14,8 @@ authors:
   - family-names: Triayudi
     given-names: Agung
     affiliation: Universitas Nasional
-version: 1.0.0
-date-released: 2026-11-21
+version: 1.1.0
+date-released: 2026-12-28
 license: MIT
 repository-code: "https://github.com/agungtriayudi/milo-index-coded-labels"
 keywords:
